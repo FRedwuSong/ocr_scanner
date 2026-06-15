@@ -1,0 +1,38 @@
+<%= form_with model: scan, class: "card", data: { controller: "ocr" } do |f| %>
+  <% if scan.errors.any? %>
+    <div class="errors">
+      <% scan.errors.full_messages.each do |msg| %><div><%= msg %></div><% end %>
+    </div>
+  <% end %>
+
+  <% if scan.new_record? %>
+    <div class="field">
+      <label>用手機鏡頭拍照辨識（照片不會上傳）</label>
+      <%# capture="environment" 在手機會直接開啟後鏡頭 %>
+      <input type="file" accept="image/*" capture="environment"
+             data-ocr-target="file"
+             data-action="change->ocr#recognize">
+      <progress max="100" value="0" class="hidden" data-ocr-target="progress"></progress>
+      <p class="hint" data-ocr-target="status"></p>
+      <img class="preview hidden" data-ocr-target="preview" alt="預覽（僅顯示於本機）">
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :category, "分類 / 歸戶" %>
+    <%= f.text_field :category, list: "category-list", placeholder: "例如：發票、名片、單據編號…" %>
+    <datalist id="category-list">
+      <% Scan.categories.each do |c| %><option value="<%= c %>"></option><% end %>
+    </datalist>
+  </div>
+
+  <div class="field">
+    <%= f.label :text, "辨識文字（可編輯）" %>
+    <%= f.text_area :text, rows: 10, data: { ocr_target: "text" } %>
+  </div>
+
+  <div class="actions">
+    <%= f.submit scan.new_record? ? "儲存文字" : "更新", class: "btn btn-primary", data: { ocr_target: "submit" } %>
+    <%= link_to "取消", scans_path, class: "btn" %>
+  </div>
+<% end %>

@@ -1,0 +1,14 @@
+<% content_for :title, "掃描內容" %>
+<div class="card">
+  <div class="meta">
+    <% if @scan.category.present? %><span class="tag"><%= @scan.category %></span><% end %>
+    <span class="time"><%= l(@scan.recognized_at, format: :long) if @scan.recognized_at %></span>
+  </div>
+  <pre class="text-block"><%= @scan.text %></pre>
+  <div class="actions">
+    <%= link_to "編輯", edit_scan_path(@scan), class: "btn" %>
+    <%= button_to "刪除", @scan, method: :delete, class: "btn btn-danger",
+          form: { data: { turbo_confirm: "確定刪除這筆文字？" } } %>
+    <%= link_to "返回列表", scans_path, class: "btn" %>
+  </div>
+</div>

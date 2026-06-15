@@ -1,0 +1,28 @@
+<% content_for :title, "掃描列表" %>
+<h1>掃描列表</h1>
+
+<%= form_with url: scans_path, method: :get, class: "filters" do |f| %>
+  <%= f.search_field :q, value: params[:q], placeholder: "搜尋文字內容…" %>
+  <%= f.select :category, options_for_select(@categories, params[:category]),
+        { include_blank: "全部分類" } %>
+  <%= f.submit "搜尋", class: "btn" %>
+  <% if params[:q].present? || params[:category].present? %>
+    <%= link_to "清除", scans_path, class: "btn" %>
+  <% end %>
+<% end %>
+
+<% if @scans.any? %>
+  <ul class="scan-list">
+    <% @scans.each do |scan| %>
+      <li class="scan-item">
+        <%= link_to scan do %>
+          <% if scan.category.present? %><span class="tag"><%= scan.category %></span><% end %>
+          <span class="time"><%= l(scan.recognized_at, format: :short) if scan.recognized_at %></span>
+          <p class="excerpt"><%= truncate(scan.text, length: 120) %></p>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="empty">尚無資料。點右上角「新增掃描」用鏡頭辨識文字。</p>
+<% end %>
